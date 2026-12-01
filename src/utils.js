@@ -1,9 +1,9 @@
 import { log } from './logger.js';
 
 export const EMBED_DESCRIPTION_LIMIT = 4096;
-export const TRUNCATION_NOTE = '\n\n… *(текст обрезан из-за лимита Discord)*';
+export const TRUNCATION_NOTE = '\n\n… *(truncated because of the Discord limit)*';
 
-/** Обрезает строку до max символов с пометкой, не разрывая суррогатные пары. */
+/** Truncates to max characters with a note, without splitting surrogate pairs. */
 export function truncate(text, max = EMBED_DESCRIPTION_LIMIT, note = TRUNCATION_NOTE) {
   const s = String(text ?? '');
   if (s.length <= max) return s;
@@ -14,8 +14,8 @@ export function truncate(text, max = EMBED_DESCRIPTION_LIMIT, note = TRUNCATION_
 }
 
 /**
- * Делит текст на куски длиной <= max, по возможности по переводам строк,
- * концам предложений или пробелам. Склейка кусков даёт исходный текст.
+ * Splits text into chunks of at most max characters, preferably at line breaks,
+ * sentence ends or spaces. Joining the chunks gives the original text.
  */
 export function chunkText(text, max) {
   const chunks = [];
@@ -37,13 +37,13 @@ export function chunkText(text, max) {
 
 const IGNORED_CODES = new Set([10008, 10003]); // Unknown Message, Unknown Channel
 
-/** Удаляет сообщение, не падая, если его уже удалили вручную. */
+/** Deletes a message without failing if it is already gone. */
 export async function safeDelete(message) {
   if (!message) return;
   try {
     await message.delete();
   } catch (err) {
-    if (!IGNORED_CODES.has(err?.code)) log.warn('Не удалось удалить сообщение:', err?.message ?? err);
+    if (!IGNORED_CODES.has(err?.code)) log.warn('Failed to delete a message:', err?.message ?? err);
   }
 }
 

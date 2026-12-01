@@ -1,7 +1,7 @@
 {
   "name": "discord-translator",
   "version": "1.0.0",
-  "description": "Discord-бот-переводчик по реакциям-флагам (DeepL + Google Translate)",
+  "description": "Discord bot that translates messages when you react with a flag (DeepL + Google Translate)",
   "type": "module",
   "main": "src/index.js",
   "private": true,

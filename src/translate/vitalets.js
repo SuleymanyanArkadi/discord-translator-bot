@@ -2,10 +2,10 @@ import { translate as vitaletsTranslate } from '@vitalets/google-translate-api';
 import { normalizeLangCode } from '../languages.js';
 import { chunkText } from '../utils.js';
 
-// Google Translate принимает до ~5000 символов за запрос.
+// Google Translate accepts up to ~5000 characters per request.
 const CHUNK_SIZE = 4500;
 
-/** Google Translate через пакет @vitalets/google-translate-api (translate.google.com, без ключа). */
+/** Google Translate via @vitalets/google-translate-api (translate.google.com, no key). */
 export class VitaletsProvider {
   name = 'Google Translate';
 

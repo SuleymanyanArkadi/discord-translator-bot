@@ -12,9 +12,9 @@ import { TranslationError } from './errors.js';
 export { TranslationError };
 
 export const FAILURE_MESSAGE =
-  'Не удалось перевести: сервисы перевода сейчас недоступны. Попробуйте ещё раз чуть позже.';
+  'Translation failed: the translation services are unavailable right now. Please try again later.';
 
-/** Ответ «слишком много запросов» (HTTP 429) — провайдер стоит временно не трогать. */
+/** "Too many requests" (HTTP 429): leave the provider alone for a while. */
 export function isTooManyRequests(err) {
   return err?.status === 429 || err?.statusCode === 429 || /\b429\b|too many requests/i.test(err?.message ?? '');
 }
@@ -24,8 +24,8 @@ export function cacheKey(text, targetLang) {
 }
 
 /**
- * Создаёт переводчик с цепочкой провайдеров (по порядку приоритета) и LRU-кэшем.
- * Провайдер: { name, isAvailable(), supports(lang): Promise<bool>, translate(text, lang): Promise<{text, sourceLang}> }
+ * Creates a translator with a provider chain (in priority order) and an LRU cache.
+ * Provider: { name, isAvailable(), supports(lang): Promise<bool>, translate(text, lang): Promise<{text, sourceLang}> }
  */
 export function createTranslator({
   providers,
@@ -34,7 +34,7 @@ export function createTranslator({
   cooldownMs = 10 * 60 * 1000,
   now = Date.now,
 }) {
-  // После 429 провайдер пропускается cooldownMs, чтобы не продлевать блокировку по IP.
+  // After a 429 the provider is skipped for cooldownMs so the IP block is not extended.
   const pausedUntil = new Map();
 
   async function translate(text, targetLang) {
@@ -52,7 +52,7 @@ export function createTranslator({
       try {
         ok = await provider.supports(targetLang);
       } catch (err) {
-        logger.warn(`${provider.name}: ошибка проверки языка ${targetLang}:`, err.message);
+        logger.warn(`${provider.name}: failed to check language ${targetLang}:`, err.message);
       }
       if (!ok) continue;
       try {
@@ -64,9 +64,9 @@ export function createTranslator({
         causes.push(err);
         if (isTooManyRequests(err)) {
           pausedUntil.set(provider, now() + cooldownMs);
-          logger.warn(`${provider.name}: 429, пропускаем его ${Math.round(cooldownMs / 60000)} мин.`);
+          logger.warn(`${provider.name}: 429, skipping it for ${Math.round(cooldownMs / 60000)} min.`);
         }
-        logger.warn(`${provider.name}: ошибка перевода на ${targetLang}, пробуем следующий провайдер:`, err.message);
+        logger.warn(`${provider.name}: translation to ${targetLang} failed, trying the next provider:`, err.message);
       }
     }
     throw new TranslationError(FAILURE_MESSAGE, { causes });
@@ -79,7 +79,7 @@ let defaultTranslator = null;
 
 export function getTranslator() {
   defaultTranslator ??= createTranslator({
-    // Порядок = приоритет: DeepL, Google через @vitalets, запасной эндпоинт Google (gtx), MyMemory.
+    // Order is priority: DeepL, Google via @vitalets, the Google gtx endpoint, MyMemory.
     providers: [
       new DeepLProvider({ apiKey: config.deeplApiKey }),
       new VitaletsProvider(),
@@ -90,17 +90,17 @@ export function getTranslator() {
   return defaultTranslator;
 }
 
-/** Вызывается при старте: подгружает и кэширует список языков DeepL. */
+/** Called at startup: loads and caches the DeepL language list. */
 export async function initTranslation() {
   const [deeplProvider] = getTranslator().providers;
   if (!deeplProvider.isAvailable()) {
-    log.warn('DEEPL_API_KEY не задан — все переводы пойдут через Google Translate');
+    log.warn('DEEPL_API_KEY is not set, all translations will use Google Translate');
     return;
   }
   try {
     await deeplProvider.loadLanguages();
   } catch (err) {
-    log.warn('DeepL недоступен при старте, будет использован Google Translate:', err.message);
+    log.warn('DeepL is unavailable at startup, Google Translate will be used:', err.message);
   }
 }
 
@@ -110,7 +110,7 @@ export function translate(text, targetLang) {
 }
 
 /**
- * Переводит несколько фрагментов (текст сообщения, заголовки и описания embed'ов).
+ * Translates several parts (message text, embed titles and descriptions).
  * @param {{label?: string, text: string}[]} parts
  */
 export async function translateParts(parts, targetLang, translateFn = translate) {

@@ -1,6 +1,6 @@
 import { config } from './config.js';
 
-/** Скользящее окно: не больше `limit` событий за `windowMs` на ключ. */
+/** Sliding window: at most `limit` events per `windowMs` for a key. */
 export class RateLimiter {
   #hits = new Map();
 
@@ -10,7 +10,7 @@ export class RateLimiter {
     this.now = now;
   }
 
-  /** Регистрирует попытку. true — разрешено, false — лимит превышен. */
+  /** Records an attempt. true: allowed, false: limit exceeded. */
   hit(key) {
     const now = this.now();
     const recent = (this.#hits.get(key) ?? []).filter((t) => now - t < this.windowMs);
@@ -31,5 +31,5 @@ export class RateLimiter {
   }
 }
 
-/** Общий лимит переводов на пользователя (реакции + /translate). */
+/** Shared per-user translation limit (reactions and /translate). */
 export const rateLimiter = new RateLimiter(config.rateLimit);

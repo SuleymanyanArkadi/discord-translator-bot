@@ -4,12 +4,12 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-// DB_PATH нужно выставить до загрузки config.js, поэтому импорт динамический.
+// DB_PATH must be set before config.js loads, hence the dynamic import.
 const dir = mkdtempSync(path.join(tmpdir(), 'translator-db-'));
 process.env.DB_PATH = path.join(dir, 'bot.db');
 const { getUserLang, setUserLang, closeDb } = await import('../src/db.js');
 
-test('БД: сохранение и обновление языка пользователя', () => {
+test('db: saves and updates the user language', () => {
   try {
     assert.equal(getUserLang('42'), null);
     setUserLang('42', 'ru');
@@ -17,7 +17,7 @@ test('БД: сохранение и обновление языка пользо
     setUserLang('42', 'hy');
     assert.equal(getUserLang('42'), 'hy');
     closeDb();
-    assert.equal(getUserLang('42'), 'hy'); // после переоткрытия данные на месте
+    assert.equal(getUserLang('42'), 'hy'); // data survives reopening
   } finally {
     closeDb();
     rmSync(dir, { recursive: true, force: true });

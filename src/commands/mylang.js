@@ -4,13 +4,13 @@ import { getUserLang } from '../db.js';
 import { describeLanguage } from '../languages.js';
 
 export default {
-  data: new SlashCommandBuilder().setName('mylang').setDescription('Показать ваш язык по умолчанию'),
+  data: new SlashCommandBuilder().setName('mylang').setDescription('Show your default language'),
 
   async execute(interaction) {
     const lang = getUserLang(interaction.user.id);
     const content = lang
-      ? `Ваш язык по умолчанию: ${describeLanguage(lang)} (\`${lang}\`). Изменить: \`/setlang\`.`
-      : `Язык не задан, для 🌐 используется ${describeLanguage(config.defaultLang)}. Задайте свой: \`/setlang\`.`;
+      ? `Your default language: ${describeLanguage(lang)} (\`${lang}\`). Change it with \`/setlang\`.`
+      : `No language set, 🌐 uses ${describeLanguage(config.defaultLang)}. Choose yours with \`/setlang\`.`;
     await interaction.reply({ content, flags: MessageFlags.Ephemeral });
   },
 };

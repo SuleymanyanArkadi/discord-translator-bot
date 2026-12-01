@@ -1,5 +1,5 @@
-// Маппинг эмодзи-флагов стран (ISO 3166-1 alpha-2) на коды языков.
-// Для многоязычных стран выбран основной (самый распространённый / государственный) язык.
+// Maps country flag emoji (ISO 3166-1 alpha-2) to language codes.
+// For multilingual countries the main (most common or official) language is used.
 
 const GROUPS = {
   en: `AC AG AI AQ AS AU BB BM BS BT BW BZ CA CC CK CX DG DM EU FJ FK FM GB GD GG GH GI GM GS GU GY
@@ -89,7 +89,7 @@ export const COUNTRY_TO_LANG = Object.freeze(
   ),
 );
 
-// Флаги-субрегионы Великобритании (🏴 + тег-последовательность).
+// UK subdivision flags (black flag followed by a tag sequence).
 const SUBDIVISION_TO_LANG = { gbeng: 'en', gbsct: 'en', gbwls: 'cy' };
 
 export const GLOBE_EMOJI = '🌐';
@@ -100,7 +100,7 @@ const BLACK_FLAG = 0x1f3f4;
 const TAG_A = 0xe0061;
 const TAG_Z = 0xe007a;
 
-/** Возвращает ISO-код страны для эмодзи-флага ('🇷🇺' -> 'RU') или null. */
+/** ISO country code for a flag emoji ('🇷🇺' -> 'RU'), or null. */
 export function countryFromFlag(emoji) {
   if (!emoji) return null;
   const cps = [...String(emoji).replace(/️/g, '')].map((c) => c.codePointAt(0));
@@ -111,12 +111,12 @@ export function countryFromFlag(emoji) {
 function subdivisionFromFlag(emoji) {
   const cps = [...String(emoji)].map((c) => c.codePointAt(0));
   if (cps[0] !== BLACK_FLAG || cps.length < 3) return null;
-  const tags = cps.slice(1, -1); // последний — CANCEL TAG
+  const tags = cps.slice(1, -1); // the last one is CANCEL TAG
   if (!tags.every((cp) => cp >= TAG_A && cp <= TAG_Z)) return null;
   return String.fromCharCode(...tags.map((cp) => cp - TAG_A + 97));
 }
 
-/** Код языка для флага или null, если это не флаг / флаг неизвестен. */
+/** Language code for a flag, or null if it is not a known flag. */
 export function langFromFlag(emoji) {
   const cc = countryFromFlag(emoji);
   if (cc) return COUNTRY_TO_LANG[cc] ?? null;
@@ -125,10 +125,10 @@ export function langFromFlag(emoji) {
 }
 
 /**
- * Разбирает реакцию:
- *  - { kind: 'flag', lang, emoji } — флаг страны;
- *  - { kind: 'globe', emoji } — 🌐, перевод на язык пользователя;
- *  - null — реакцию игнорируем.
+ * Parses a reaction:
+ *  - { kind: 'flag', lang, emoji }: a country flag;
+ *  - { kind: 'globe', emoji }: 🌐, translate into the user's language;
+ *  - null: ignore the reaction.
  */
 export function parseReactionEmoji(name) {
   if (!name) return null;

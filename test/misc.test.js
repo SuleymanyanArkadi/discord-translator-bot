@@ -9,17 +9,17 @@ import { buildReadyMessage, buildTranslationEmbed, composeParts, extractParts } 
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-test('RateLimiter: 10 в минуту на пользователя', () => {
+test('RateLimiter: 10 per minute per user', () => {
   let now = 0;
   const rl = new RateLimiter({ limit: 10, windowMs: 60_000, now: () => now });
   for (let i = 0; i < 10; i++) assert.ok(rl.hit('u1'));
   assert.equal(rl.hit('u1'), false);
-  assert.ok(rl.hit('u2')); // другой пользователь не затронут
+  assert.ok(rl.hit('u2')); // another user is not affected
   now = 60_000;
-  assert.ok(rl.hit('u1')); // окно прошло
+  assert.ok(rl.hit('u1')); // the window has passed
 });
 
-test('KeyedQueue выполняет задачи с одним ключом по очереди и переживает ошибки', async () => {
+test('KeyedQueue runs same-key tasks in order and survives errors', async () => {
   const q = new KeyedQueue();
   const log = [];
   const task = (name, ms, fail) => async () => {
@@ -40,7 +40,7 @@ test('KeyedQueue выполняет задачи с одним ключом по
   assert.equal(q.size, 0);
 });
 
-test('PendingStore: истечение удаляет запись и вызывает onExpire', async () => {
+test('PendingStore: expiry removes the entry and calls onExpire', async () => {
   const store = new PendingStore();
   const id = store.create({ userId: '1' });
   let expired = null;
@@ -50,7 +50,7 @@ test('PendingStore: истечение удаляет запись и вызыв
   assert.equal(expired.message, 'msg');
 });
 
-test('PendingStore: take снимает таймер', async () => {
+test('PendingStore: take clears the timer', async () => {
   const store = new PendingStore();
   const id = store.create({ userId: '1' });
   let called = false;
@@ -61,7 +61,7 @@ test('PendingStore: take снимает таймер', async () => {
   assert.equal(store.take(id), null);
 });
 
-test('PendingStore: ошибка в onExpire не роняет процесс', async () => {
+test('PendingStore: an error in onExpire does not crash the process', async () => {
   const store = new PendingStore();
   const id = store.create({});
   store.attach(id, {
@@ -74,17 +74,17 @@ test('PendingStore: ошибка в onExpire не роняет процесс', 
   assert.equal(store.size, 0);
 });
 
-test('truncate соблюдает лимит 4096 и добавляет пометку', () => {
+test('truncate keeps the 4096 limit and adds a note', () => {
   const t = truncate('a'.repeat(5000));
   assert.equal(t.length, 4096);
   assert.ok(t.endsWith(TRUNCATION_NOTE));
   assert.equal(truncate('short'), 'short');
-  const emoji = truncate('😀'.repeat(3000)); // не режем суррогатную пару
+  const emoji = truncate('😀'.repeat(3000)); // surrogate pairs are not split
   assert.ok(emoji.length <= 4096);
   assert.ok(!/[\uD800-\uDBFF]$/.test(emoji.slice(0, -TRUNCATION_NOTE.length)));
 });
 
-test('chunkText режет без потерь', () => {
+test('chunkText splits without losing text', () => {
   const text = 'Строка один.\nСтрока два. Ещё предложение! '.repeat(100);
   const chunks = chunkText(text, 300);
   assert.ok(chunks.every((c) => c.length <= 300));
@@ -92,10 +92,10 @@ test('chunkText режет без потерь', () => {
   assert.deepEqual(chunkText('x'.repeat(10), 4), ['xxxx', 'xxxx', 'xx']);
 });
 
-test('языки: поиск и разбор', () => {
+test('languages: search and parsing', () => {
   assert.equal(resolveLanguage('ru').code, 'ru');
   assert.equal(resolveLanguage('Русский (ru)').code, 'ru');
-  assert.equal(resolveLanguage('немецкий').code, 'de');
+  assert.equal(resolveLanguage('german').code, 'de');
   assert.equal(resolveLanguage('Deutsch').code, 'de');
   assert.equal(resolveLanguage('zh-cn').code, 'zh-CN');
   assert.equal(resolveLanguage('klingon'), null);
@@ -107,26 +107,26 @@ test('языки: поиск и разбор', () => {
   assert.ok(!isSameLanguage(null, 'ru'));
 });
 
-test('UI: сообщение с кнопкой без пинга', () => {
+test('UI: button message without a ping', () => {
   const msg = buildReadyMessage('123', '🇷🇺', 'abc');
-  assert.equal(msg.content, '<@123>, перевод готов 🇷🇺');
+  assert.equal(msg.content, '<@123>, your translation is ready 🇷🇺');
   assert.deepEqual(msg.allowedMentions, { parse: [], repliedUser: false });
   const button = msg.components[0].toJSON().components[0];
   assert.equal(button.custom_id, 'tr:abc');
-  assert.equal(button.label, 'Показать перевод');
+  assert.equal(button.label, 'Show translation');
 });
 
-test('UI: извлечение текста из сообщения и embed’ов', () => {
+test('UI: extracts text from a message and its embeds', () => {
   const parts = extractParts({
     content: 'Hello',
     embeds: [{ title: 'Title', description: 'Desc' }, { title: null, description: '  ' }, { description: 'Only desc' }],
   });
   assert.deepEqual(parts.map((p) => p.kind), ['content', 'embedTitle', 'embedDescription', 'embedDescription']);
   assert.equal(composeParts(parts), 'Hello\n\n**Title**\nDesc\n\nOnly desc');
-  assert.deepEqual(extractParts({ content: '', embeds: [] }), []); // только картинка/стикер
+  assert.deepEqual(extractParts({ content: '', embeds: [] }), []); // image or sticker only
 });
 
-test('UI: embed перевода и пометка «уже на этом языке»', () => {
+test('UI: translation embed and the already-in-this-language note', () => {
   const e = buildTranslationEmbed({
     text: 'x'.repeat(5000), sourceLang: 'en', targetLang: 'ru', provider: 'DeepL', sameLanguage: false,
     url: 'https://discord.com/channels/1/2/3', authorName: 'Bob',
@@ -135,13 +135,13 @@ test('UI: embed перевода и пометка «уже на этом язы
   assert.equal(e.title, '🇬🇧 English → 🇷🇺 Русский');
   assert.match(e.fields[0].value, /discord\.com\/channels/);
   const same = buildTranslationEmbed({ text: 'Привет', sourceLang: 'ru', targetLang: 'ru', provider: 'DeepL', sameLanguage: true }).toJSON();
-  assert.match(same.description, /уже на языке/);
+  assert.match(same.description, /already in/);
 });
 
-test('autocomplete: релевантность и популярность', () => {
+test('autocomplete: relevance and popularity', () => {
   assert.equal(searchLanguages('')[0].code, 'en');
   assert.equal(searchLanguages('de')[0].code, 'de');
-  assert.equal(searchLanguages('арм')[0].code, 'hy');
+  assert.equal(searchLanguages('arme')[0].code, 'hy');
   assert.equal(searchLanguages('zh').length, 2);
   assert.equal(searchLanguages('qqq').length, 0);
 });

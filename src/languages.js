@@ -1,107 +1,107 @@
-// Языки, доступные боту. Коды совместимы с Google Translate;
-// для DeepL они нормализуются отдельно (см. src/translate/deepl.js).
-// [код, самоназвание, название по-русски, флаг для отображения]
+// Languages available to the bot. Codes are compatible with Google Translate;
+// they are normalized separately for DeepL (see src/translate/deepl.js).
+// [code, native name, English name, display flag]
 const RAW = [
-  ['af', 'Afrikaans', 'Африкаанс', '🇿🇦'],
-  ['am', 'አማርኛ', 'Амхарский', '🇪🇹'],
-  ['ar', 'العربية', 'Арабский', '🇸🇦'],
-  ['az', 'Azərbaycan', 'Азербайджанский', '🇦🇿'],
-  ['be', 'Беларуская', 'Белорусский', '🇧🇾'],
-  ['bg', 'Български', 'Болгарский', '🇧🇬'],
-  ['bn', 'বাংলা', 'Бенгальский', '🇧🇩'],
-  ['bs', 'Bosanski', 'Боснийский', '🇧🇦'],
-  ['ca', 'Català', 'Каталанский', '🇦🇩'],
-  ['cs', 'Čeština', 'Чешский', '🇨🇿'],
-  ['cy', 'Cymraeg', 'Валлийский', '🏴󠁧󠁢󠁷󠁬󠁳󠁿'],
-  ['da', 'Dansk', 'Датский', '🇩🇰'],
-  ['de', 'Deutsch', 'Немецкий', '🇩🇪'],
-  ['dv', 'ދިވެހި', 'Мальдивский', '🇲🇻'],
-  ['el', 'Ελληνικά', 'Греческий', '🇬🇷'],
-  ['en', 'English', 'Английский', '🇬🇧'],
-  ['eo', 'Esperanto', 'Эсперанто', '🌍'],
-  ['es', 'Español', 'Испанский', '🇪🇸'],
-  ['et', 'Eesti', 'Эстонский', '🇪🇪'],
-  ['eu', 'Euskara', 'Баскский', '🇪🇸'],
-  ['fa', 'فارسی', 'Персидский', '🇮🇷'],
-  ['fi', 'Suomi', 'Финский', '🇫🇮'],
-  ['fr', 'Français', 'Французский', '🇫🇷'],
-  ['ga', 'Gaeilge', 'Ирландский', '🇮🇪'],
-  ['gl', 'Galego', 'Галисийский', '🇪🇸'],
-  ['gu', 'ગુજરાતી', 'Гуджарати', '🇮🇳'],
-  ['he', 'עברית', 'Иврит', '🇮🇱'],
-  ['hi', 'हिन्दी', 'Хинди', '🇮🇳'],
-  ['hr', 'Hrvatski', 'Хорватский', '🇭🇷'],
-  ['ht', 'Kreyòl ayisyen', 'Гаитянский креольский', '🇭🇹'],
-  ['hu', 'Magyar', 'Венгерский', '🇭🇺'],
-  ['hy', 'Հայերեն', 'Армянский', '🇦🇲'],
-  ['id', 'Bahasa Indonesia', 'Индонезийский', '🇮🇩'],
-  ['is', 'Íslenska', 'Исландский', '🇮🇸'],
-  ['it', 'Italiano', 'Итальянский', '🇮🇹'],
-  ['ja', '日本語', 'Японский', '🇯🇵'],
-  ['ka', 'ქართული', 'Грузинский', '🇬🇪'],
-  ['kk', 'Қазақ тілі', 'Казахский', '🇰🇿'],
-  ['km', 'ខ្មែរ', 'Кхмерский', '🇰🇭'],
-  ['kn', 'ಕನ್ನಡ', 'Каннада', '🇮🇳'],
-  ['ko', '한국어', 'Корейский', '🇰🇷'],
-  ['ky', 'Кыргызча', 'Киргизский', '🇰🇬'],
-  ['la', 'Latina', 'Латынь', '🇻🇦'],
-  ['lb', 'Lëtzebuergesch', 'Люксембургский', '🇱🇺'],
-  ['lo', 'ລາວ', 'Лаосский', '🇱🇦'],
-  ['lt', 'Lietuvių', 'Литовский', '🇱🇹'],
-  ['lv', 'Latviešu', 'Латышский', '🇱🇻'],
-  ['mg', 'Malagasy', 'Малагасийский', '🇲🇬'],
-  ['mk', 'Македонски', 'Македонский', '🇲🇰'],
-  ['ml', 'മലയാളം', 'Малаялам', '🇮🇳'],
-  ['mn', 'Монгол', 'Монгольский', '🇲🇳'],
-  ['mr', 'मराठी', 'Маратхи', '🇮🇳'],
-  ['ms', 'Bahasa Melayu', 'Малайский', '🇲🇾'],
-  ['mt', 'Malti', 'Мальтийский', '🇲🇹'],
-  ['my', 'မြန်မာ', 'Бирманский', '🇲🇲'],
-  ['ne', 'नेपाली', 'Непальский', '🇳🇵'],
-  ['nl', 'Nederlands', 'Нидерландский', '🇳🇱'],
-  ['no', 'Norsk', 'Норвежский', '🇳🇴'],
-  ['ny', 'Chichewa', 'Чева', '🇲🇼'],
-  ['pa', 'ਪੰਜਾਬੀ', 'Панджаби', '🇮🇳'],
-  ['pl', 'Polski', 'Польский', '🇵🇱'],
-  ['ps', 'پښتو', 'Пушту', '🇦🇫'],
-  ['pt', 'Português', 'Португальский', '🇵🇹'],
-  ['ro', 'Română', 'Румынский', '🇷🇴'],
-  ['ru', 'Русский', 'Русский', '🇷🇺'],
-  ['rw', 'Kinyarwanda', 'Руанда', '🇷🇼'],
-  ['si', 'සිංහල', 'Сингальский', '🇱🇰'],
-  ['sk', 'Slovenčina', 'Словацкий', '🇸🇰'],
-  ['sl', 'Slovenščina', 'Словенский', '🇸🇮'],
-  ['sm', 'Gagana Samoa', 'Самоанский', '🇼🇸'],
-  ['so', 'Soomaali', 'Сомали', '🇸🇴'],
-  ['sq', 'Shqip', 'Албанский', '🇦🇱'],
-  ['sr', 'Српски', 'Сербский', '🇷🇸'],
-  ['st', 'Sesotho', 'Сесото', '🇱🇸'],
-  ['sv', 'Svenska', 'Шведский', '🇸🇪'],
-  ['sw', 'Kiswahili', 'Суахили', '🇹🇿'],
-  ['ta', 'தமிழ்', 'Тамильский', '🇮🇳'],
-  ['te', 'తెలుగు', 'Телугу', '🇮🇳'],
-  ['tg', 'Тоҷикӣ', 'Таджикский', '🇹🇯'],
-  ['th', 'ไทย', 'Тайский', '🇹🇭'],
-  ['ti', 'ትግርኛ', 'Тигринья', '🇪🇷'],
-  ['tk', 'Türkmen', 'Туркменский', '🇹🇲'],
-  ['tl', 'Filipino', 'Филиппинский', '🇵🇭'],
-  ['tr', 'Türkçe', 'Турецкий', '🇹🇷'],
-  ['uk', 'Українська', 'Украинский', '🇺🇦'],
-  ['ur', 'اردو', 'Урду', '🇵🇰'],
-  ['uz', 'Oʻzbek', 'Узбекский', '🇺🇿'],
-  ['vi', 'Tiếng Việt', 'Вьетнамский', '🇻🇳'],
-  ['xh', 'isiXhosa', 'Коса', '🇿🇦'],
-  ['yi', 'ייִדיש', 'Идиш', '🇮🇱'],
-  ['zh-CN', '中文（简体）', 'Китайский (упрощённый)', '🇨🇳'],
-  ['zh-TW', '中文（繁體）', 'Китайский (традиционный)', '🇹🇼'],
-  ['zu', 'isiZulu', 'Зулу', '🇿🇦'],
+  ['af', 'Afrikaans', 'Afrikaans', '🇿🇦'],
+  ['am', 'አማርኛ', 'Amharic', '🇪🇹'],
+  ['ar', 'العربية', 'Arabic', '🇸🇦'],
+  ['az', 'Azərbaycan', 'Azerbaijani', '🇦🇿'],
+  ['be', 'Беларуская', 'Belarusian', '🇧🇾'],
+  ['bg', 'Български', 'Bulgarian', '🇧🇬'],
+  ['bn', 'বাংলা', 'Bangla', '🇧🇩'],
+  ['bs', 'Bosanski', 'Bosnian', '🇧🇦'],
+  ['ca', 'Català', 'Catalan', '🇦🇩'],
+  ['cs', 'Čeština', 'Czech', '🇨🇿'],
+  ['cy', 'Cymraeg', 'Welsh', '🏴󠁧󠁢󠁷󠁬󠁳󠁿'],
+  ['da', 'Dansk', 'Danish', '🇩🇰'],
+  ['de', 'Deutsch', 'German', '🇩🇪'],
+  ['dv', 'ދިވެހި', 'Dhivehi', '🇲🇻'],
+  ['el', 'Ελληνικά', 'Greek', '🇬🇷'],
+  ['en', 'English', 'English', '🇬🇧'],
+  ['eo', 'Esperanto', 'Esperanto', '🌍'],
+  ['es', 'Español', 'Spanish', '🇪🇸'],
+  ['et', 'Eesti', 'Estonian', '🇪🇪'],
+  ['eu', 'Euskara', 'Basque', '🇪🇸'],
+  ['fa', 'فارسی', 'Persian', '🇮🇷'],
+  ['fi', 'Suomi', 'Finnish', '🇫🇮'],
+  ['fr', 'Français', 'French', '🇫🇷'],
+  ['ga', 'Gaeilge', 'Irish', '🇮🇪'],
+  ['gl', 'Galego', 'Galician', '🇪🇸'],
+  ['gu', 'ગુજરાતી', 'Gujarati', '🇮🇳'],
+  ['he', 'עברית', 'Hebrew', '🇮🇱'],
+  ['hi', 'हिन्दी', 'Hindi', '🇮🇳'],
+  ['hr', 'Hrvatski', 'Croatian', '🇭🇷'],
+  ['ht', 'Kreyòl ayisyen', 'Haitian Creole', '🇭🇹'],
+  ['hu', 'Magyar', 'Hungarian', '🇭🇺'],
+  ['hy', 'Հայերեն', 'Armenian', '🇦🇲'],
+  ['id', 'Bahasa Indonesia', 'Indonesian', '🇮🇩'],
+  ['is', 'Íslenska', 'Icelandic', '🇮🇸'],
+  ['it', 'Italiano', 'Italian', '🇮🇹'],
+  ['ja', '日本語', 'Japanese', '🇯🇵'],
+  ['ka', 'ქართული', 'Georgian', '🇬🇪'],
+  ['kk', 'Қазақ тілі', 'Kazakh', '🇰🇿'],
+  ['km', 'ខ្មែរ', 'Khmer', '🇰🇭'],
+  ['kn', 'ಕನ್ನಡ', 'Kannada', '🇮🇳'],
+  ['ko', '한국어', 'Korean', '🇰🇷'],
+  ['ky', 'Кыргызча', 'Kyrgyz', '🇰🇬'],
+  ['la', 'Latina', 'Latin', '🇻🇦'],
+  ['lb', 'Lëtzebuergesch', 'Luxembourgish', '🇱🇺'],
+  ['lo', 'ລາວ', 'Lao', '🇱🇦'],
+  ['lt', 'Lietuvių', 'Lithuanian', '🇱🇹'],
+  ['lv', 'Latviešu', 'Latvian', '🇱🇻'],
+  ['mg', 'Malagasy', 'Malagasy', '🇲🇬'],
+  ['mk', 'Македонски', 'Macedonian', '🇲🇰'],
+  ['ml', 'മലയാളം', 'Malayalam', '🇮🇳'],
+  ['mn', 'Монгол', 'Mongolian', '🇲🇳'],
+  ['mr', 'मराठी', 'Marathi', '🇮🇳'],
+  ['ms', 'Bahasa Melayu', 'Malay', '🇲🇾'],
+  ['mt', 'Malti', 'Maltese', '🇲🇹'],
+  ['my', 'မြန်မာ', 'Burmese', '🇲🇲'],
+  ['ne', 'नेपाली', 'Nepali', '🇳🇵'],
+  ['nl', 'Nederlands', 'Dutch', '🇳🇱'],
+  ['no', 'Norsk', 'Norwegian', '🇳🇴'],
+  ['ny', 'Chichewa', 'Chichewa', '🇲🇼'],
+  ['pa', 'ਪੰਜਾਬੀ', 'Punjabi', '🇮🇳'],
+  ['pl', 'Polski', 'Polish', '🇵🇱'],
+  ['ps', 'پښتو', 'Pashto', '🇦🇫'],
+  ['pt', 'Português', 'Portuguese', '🇵🇹'],
+  ['ro', 'Română', 'Romanian', '🇷🇴'],
+  ['ru', 'Русский', 'Russian', '🇷🇺'],
+  ['rw', 'Kinyarwanda', 'Kinyarwanda', '🇷🇼'],
+  ['si', 'සිංහල', 'Sinhala', '🇱🇰'],
+  ['sk', 'Slovenčina', 'Slovak', '🇸🇰'],
+  ['sl', 'Slovenščina', 'Slovenian', '🇸🇮'],
+  ['sm', 'Gagana Samoa', 'Samoan', '🇼🇸'],
+  ['so', 'Soomaali', 'Somali', '🇸🇴'],
+  ['sq', 'Shqip', 'Albanian', '🇦🇱'],
+  ['sr', 'Српски', 'Serbian', '🇷🇸'],
+  ['st', 'Sesotho', 'Sesotho', '🇱🇸'],
+  ['sv', 'Svenska', 'Swedish', '🇸🇪'],
+  ['sw', 'Kiswahili', 'Swahili', '🇹🇿'],
+  ['ta', 'தமிழ்', 'Tamil', '🇮🇳'],
+  ['te', 'తెలుగు', 'Telugu', '🇮🇳'],
+  ['tg', 'Тоҷикӣ', 'Tajik', '🇹🇯'],
+  ['th', 'ไทย', 'Thai', '🇹🇭'],
+  ['ti', 'ትግርኛ', 'Tigrinya', '🇪🇷'],
+  ['tk', 'Türkmen', 'Turkmen', '🇹🇲'],
+  ['tl', 'Filipino', 'Filipino', '🇵🇭'],
+  ['tr', 'Türkçe', 'Turkish', '🇹🇷'],
+  ['uk', 'Українська', 'Ukrainian', '🇺🇦'],
+  ['ur', 'اردو', 'Urdu', '🇵🇰'],
+  ['uz', 'Oʻzbek', 'Uzbek', '🇺🇿'],
+  ['vi', 'Tiếng Việt', 'Vietnamese', '🇻🇳'],
+  ['xh', 'isiXhosa', 'Xhosa', '🇿🇦'],
+  ['yi', 'ייִדיש', 'Yiddish', '🇮🇱'],
+  ['zh-CN', '中文（简体）', 'Chinese (Simplified)', '🇨🇳'],
+  ['zh-TW', '中文（繁體）', 'Chinese (Traditional)', '🇹🇼'],
+  ['zu', 'isiZulu', 'Zulu', '🇿🇦'],
 ];
 
-export const LANGUAGES = RAW.map(([code, name, ru, flag]) => ({ code, name, ru, flag }));
+export const LANGUAGES = RAW.map(([code, name, english, flag]) => ({ code, name, english, flag }));
 
 const byCode = new Map(LANGUAGES.map((l) => [l.code.toLowerCase(), l]));
 
-// Синонимы кодов, которые возвращают провайдеры или может ввести пользователь.
+// Code aliases returned by providers or typed by users.
 const ALIASES = {
   zh: 'zh-CN',
   'zh-hans': 'zh-CN',
@@ -117,7 +117,7 @@ const ALIASES = {
   'pt-pt': 'pt',
 };
 
-/** Приводит код языка к виду из LANGUAGES (или возвращает как есть в нижнем регистре). */
+/** Converts a language code to the form used in LANGUAGES (otherwise lowercase). */
 export function normalizeLangCode(code) {
   if (!code) return null;
   const lower = String(code).trim().toLowerCase();
@@ -133,7 +133,7 @@ export function getLanguage(code) {
   return norm ? byCode.get(norm.toLowerCase()) ?? null : null;
 }
 
-/** Базовая часть кода для сравнения языков: 'zh-CN' -> 'zh', 'en-US' -> 'en'. */
+/** Base part of a code for comparing languages: 'zh-CN' -> 'zh', 'en-US' -> 'en'. */
 export function baseLang(code) {
   return (normalizeLangCode(code) ?? '').split('-')[0];
 }
@@ -142,18 +142,18 @@ export function isSameLanguage(a, b) {
   return Boolean(a && b) && baseLang(a) === baseLang(b);
 }
 
-/** Человекочитаемое название: «🇷🇺 Русский». */
+/** Human-readable name, e.g. "🇷🇺 Русский". */
 export function describeLanguage(code) {
   const lang = getLanguage(code);
   if (lang) return `${lang.flag} ${lang.name}`;
-  return code ? String(code).toUpperCase() : 'неизвестный язык';
+  return code ? String(code).toUpperCase() : 'unknown language';
 }
 
 export function formatChoice(lang) {
   return `${lang.name} (${lang.code})`;
 }
 
-/** Находит язык по коду, самоназванию, русскому названию или строке вида «Русский (ru)». */
+/** Finds a language by code, native name, English name or "Deutsch (de)". */
 export function resolveLanguage(input) {
   if (!input) return null;
   const q = String(input).trim().toLowerCase();
@@ -161,10 +161,10 @@ export function resolveLanguage(input) {
   if (direct && (byCode.has(q) || ALIASES[q])) return direct;
   const inParens = q.match(/\(([a-z-]+)\)\s*$/i);
   if (inParens && getLanguage(inParens[1])) return getLanguage(inParens[1]);
-  return LANGUAGES.find((l) => l.name.toLowerCase() === q || l.ru.toLowerCase() === q) ?? null;
+  return LANGUAGES.find((l) => l.name.toLowerCase() === q || l.english.toLowerCase() === q) ?? null;
 }
 
-// Популярные языки показываются первыми при пустом запросе и при равной релевантности.
+// Popular languages come first for an empty query and for equal relevance.
 const POPULAR = ['en', 'ru', 'es', 'de', 'fr', 'zh-CN', 'ja', 'pt', 'it', 'uk', 'hy', 'tr', 'ar', 'ko', 'pl'];
 const popularity = (l) => {
   const i = POPULAR.indexOf(l.code);
@@ -173,7 +173,7 @@ const popularity = (l) => {
 
 function matchScore(l, q) {
   const code = l.code.toLowerCase();
-  const names = [l.name.toLowerCase(), l.ru.toLowerCase()];
+  const names = [l.name.toLowerCase(), l.english.toLowerCase()];
   if (code === q || names.includes(q)) return 0;
   if (code.startsWith(q)) return 1;
   if (names.some((n) => n.startsWith(q))) return 2;
@@ -181,7 +181,7 @@ function matchScore(l, q) {
   return -1;
 }
 
-/** Поиск для autocomplete: точное совпадение, код, начало названия, вхождение. */
+/** Autocomplete search: exact match, code, name prefix, substring. */
 export function searchLanguages(query, limit = 25) {
   const q = String(query ?? '').trim().toLowerCase();
   return LANGUAGES.map((l) => ({ l, score: q ? matchScore(l, q) : 0 }))

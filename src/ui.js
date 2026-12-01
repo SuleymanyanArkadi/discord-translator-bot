@@ -3,22 +3,22 @@ import { describeLanguage } from './languages.js';
 import { NO_PING, truncate } from './utils.js';
 
 export const BUTTON_PREFIX = 'tr:';
-export const SETLANG_HINT = '💡 Язык для 🌐 не задан, поэтому использован английский. Выберите свой: `/setlang`.';
+export const SETLANG_HINT = '💡 No language set for 🌐, so English was used. Choose yours with `/setlang`.';
 
-/** Сообщение «<@user>, перевод готов 🇷🇺» с кнопкой — без пинга. */
+/** "<@user>, your translation is ready 🇷🇺" with a button, without pinging. */
 export function buildReadyMessage(userId, flag, pendingId) {
   const button = new ButtonBuilder()
     .setCustomId(BUTTON_PREFIX + pendingId)
-    .setLabel('Показать перевод')
+    .setLabel('Show translation')
     .setStyle(ButtonStyle.Primary);
   return {
-    content: `<@${userId}>, перевод готов ${flag}`,
+    content: `<@${userId}>, your translation is ready ${flag}`,
     components: [new ActionRowBuilder().addComponents(button)],
     allowedMentions: NO_PING,
   };
 }
 
-/** Склеивает переведённые фрагменты (текст + embed'ы) в один текст. */
+/** Joins translated parts (message text and embeds) into one text. */
 export function composeParts(parts) {
   const blocks = [];
   let current = null;
@@ -27,7 +27,7 @@ export function composeParts(parts) {
       blocks.push(part.text);
       current = null;
     } else {
-      // Заголовок и описание одного embed'а идут одним блоком.
+      // An embed's title and description form one block.
       if (!current || current.embedIndex !== part.embedIndex) {
         current = { embedIndex: part.embedIndex, lines: [] };
         blocks.push(current);
@@ -38,7 +38,7 @@ export function composeParts(parts) {
   return blocks.map((b) => (typeof b === 'string' ? b : b.lines.join('\n'))).join('\n\n');
 }
 
-/** Достаёт из сообщения всё, что можно перевести: текст и title/description embed'ов. */
+/** Collects everything translatable: message text and embed titles/descriptions. */
 export function extractParts(message) {
   const parts = [];
   if (message.content?.trim()) parts.push({ kind: 'content', text: message.content });
@@ -50,20 +50,20 @@ export function extractParts(message) {
 }
 
 /**
- * Embed с переводом.
+ * Embed with the translation.
  * @param {object} p
- * @param {string} p.text переведённый текст
+ * @param {string} p.text translated text
  * @param {string|null} p.sourceLang
  * @param {string} p.targetLang
  * @param {string|null} p.provider
  * @param {boolean} p.sameLanguage
- * @param {string} [p.url] ссылка на оригинал
+ * @param {string} [p.url] link to the original
  * @param {string} [p.authorName]
  */
 export function buildTranslationEmbed({ text, sourceLang, targetLang, provider, sameLanguage, url, authorName }) {
   const target = describeLanguage(targetLang);
-  const source = sourceLang ? describeLanguage(sourceLang) : 'Авто';
-  const body = sameLanguage ? `ℹ️ Сообщение уже на языке **${target}**.\n\n${text}` : text;
+  const source = sourceLang ? describeLanguage(sourceLang) : 'Auto';
+  const body = sameLanguage ? `ℹ️ The message is already in **${target}**.\n\n${text}` : text;
 
   const embed = new EmbedBuilder()
     .setColor(sameLanguage ? 0x99aab5 : 0x5865f2)
@@ -71,7 +71,7 @@ export function buildTranslationEmbed({ text, sourceLang, targetLang, provider, 
     .setDescription(truncate(body) || '—');
 
   if (authorName) embed.setAuthor({ name: truncate(authorName, 256, '…') });
-  if (url) embed.addFields({ name: 'Оригинал', value: `[Перейти к сообщению](${url})` });
-  if (provider) embed.setFooter({ text: `Переводчик: ${provider}` });
+  if (url) embed.addFields({ name: 'Original', value: `[Jump to message](${url})` });
+  if (provider) embed.setFooter({ text: `Translated by ${provider}` });
   return embed;
 }

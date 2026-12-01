@@ -4,7 +4,7 @@ import { MyMemoryProvider, chunkByBytes } from '../src/translate/mymemory.js';
 
 const reply = (body) => async () => ({ ok: true, json: async () => body });
 
-test('MyMemory: перевод и исходный язык', async () => {
+test('MyMemory: translation and source language', async () => {
   let url;
   const fetchImpl = async (u) => {
     url = new URL(u);
@@ -16,18 +16,18 @@ test('MyMemory: перевод и исходный язык', async () => {
   assert.equal(url.searchParams.get('de'), 'me@example.com');
 });
 
-test('MyMemory: текст уже на целевом языке', async () => {
+test('MyMemory: text already in the target language', async () => {
   const fetchImpl = reply({ responseStatus: 403, responseDetails: 'PLEASE SELECT TWO DISTINCT LANGUAGES', responseData: {} });
   const r = await new MyMemoryProvider({ fetchImpl }).translate('Привет', 'ru');
   assert.deepEqual(r, { text: 'Привет', sourceLang: 'ru' });
 });
 
-test('MyMemory: исчерпан лимит -> ошибка 429', async () => {
+test('MyMemory: limit reached -> error 429', async () => {
   const fetchImpl = reply({ responseStatus: 429, quotaFinished: true, responseData: { translatedText: 'MYMEMORY WARNING' } });
   await assert.rejects(new MyMemoryProvider({ fetchImpl }).translate('Hi', 'ru'), (e) => e.status === 429);
 });
 
-test('MyMemory: куски не больше 480 байт', () => {
+test('MyMemory: chunks are at most 480 bytes', () => {
   for (const text of ['Привет, мир. '.repeat(200), '你好世界。'.repeat(300), 'Hello. '.repeat(500)]) {
     const chunks = chunkByBytes(text);
     assert.equal(chunks.join(''), text);

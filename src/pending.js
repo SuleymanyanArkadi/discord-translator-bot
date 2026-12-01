@@ -2,13 +2,13 @@ import { randomBytes } from 'node:crypto';
 import { log } from './logger.js';
 
 /**
- * Временное хранилище готовых переводов для кнопок «Показать перевод».
- * Живёт только в памяти: после перезапуска бота кнопки становятся «устаревшими».
+ * Short-lived store of ready translations behind the "Show translation" buttons.
+ * Kept in memory only: after a restart the old buttons are reported as expired.
  */
 export class PendingStore {
   #entries = new Map();
 
-  /** Сохраняет данные и возвращает короткий id для customId кнопки. */
+  /** Stores the data and returns a short id for the button's customId. */
   create(data) {
     let id;
     do id = randomBytes(6).toString('hex');
@@ -22,8 +22,8 @@ export class PendingStore {
   }
 
   /**
-   * Привязывает отправленное сообщение с кнопкой и запускает таймер.
-   * По истечении запись удаляется, а onExpire(entry) вызывается (ошибки ловятся).
+   * Attaches the sent button message and starts the timer.
+   * On expiry the entry is removed and onExpire(entry) is called (errors are caught).
    */
   attach(id, { message, timeoutMs, onExpire }) {
     const entry = this.#entries.get(id);
@@ -36,14 +36,14 @@ export class PendingStore {
       try {
         await onExpire?.(entry);
       } catch (err) {
-        log.warn(`Ошибка при истечении перевода ${id}:`, err.message);
+        log.warn(`Error while expiring translation ${id}:`, err.message);
       }
     }, timeoutMs);
     entry.timer.unref?.();
     return true;
   }
 
-  /** Удаляет запись и снимает таймер. Возвращает удалённую запись или null. */
+  /** Removes the entry and its timer. Returns the removed entry or null. */
   take(id) {
     const entry = this.#entries.get(id);
     if (!entry) return null;
@@ -56,7 +56,7 @@ export class PendingStore {
     return this.take(id) !== null;
   }
 
-  /** Снимает все таймеры и возвращает все записи (для корректного завершения). */
+  /** Clears all timers and returns all entries (for graceful shutdown). */
   drain() {
     const all = [...this.#entries.values()];
     for (const e of all) clearTimeout(e.timer);

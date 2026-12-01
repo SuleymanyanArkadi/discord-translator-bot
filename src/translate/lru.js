@@ -1,9 +1,9 @@
-/** Простой LRU-кэш на Map (порядок вставки = порядок использования). */
+/** Simple LRU cache on a Map (insertion order is usage order). */
 export class LRUCache {
   #map = new Map();
 
   constructor(maxSize = 1000) {
-    if (!(maxSize > 0)) throw new RangeError('maxSize должен быть > 0');
+    if (!(maxSize > 0)) throw new RangeError('maxSize must be > 0');
     this.maxSize = maxSize;
   }
 

@@ -21,27 +21,27 @@ async function removeUserReaction(reaction, userId) {
     if (err?.code === RESTJSONErrorCodes.MissingPermissions || err?.code === RESTJSONErrorCodes.MissingAccess) {
       if (!warnedChannels.has(channelId)) {
         warnedChannels.add(channelId);
-        log.warn(`Нет права Manage Messages в канале ${channelId}: не могу убирать реакции пользователей`);
+        log.warn(`Missing Manage Messages in channel ${channelId}: cannot remove user reactions`);
       }
     } else if (err?.code !== RESTJSONErrorCodes.UnknownMessage) {
-      log.warn('Не удалось убрать реакцию:', err?.message ?? err);
+      log.warn('Failed to remove a reaction:', err?.message ?? err);
     }
   }
 }
 
-/** Короткое сообщение об ошибке, которое само исчезает. */
+/** Short error notice that disappears by itself. */
 async function sendTemporaryNotice(message, content) {
   try {
     const notice = await message.reply({ content, allowedMentions: NO_PING, failIfNotExists: false });
     setTimeout(() => safeDelete(notice), config.buttonTimeoutMs).unref?.();
   } catch (err) {
-    log.warn('Не удалось отправить сообщение об ошибке:', err?.message ?? err);
+    log.warn('Failed to send an error notice:', err?.message ?? err);
   }
 }
 
 async function processRequest({ message, user, parsed }) {
   const parts = extractParts(message);
-  if (parts.length === 0) return; // картинки/стикеры без текста — реакцию уже убрали
+  if (parts.length === 0) return; // images/stickers without text; the reaction is already removed
 
   let targetLang = parsed.lang;
   const flag = parsed.emoji;
@@ -56,8 +56,8 @@ async function processRequest({ message, user, parsed }) {
   try {
     result = await translateParts(parts, targetLang);
   } catch (err) {
-    const text = err instanceof TranslationError ? err.message : 'Не удалось перевести сообщение.';
-    if (!(err instanceof TranslationError)) log.error('Ошибка перевода:', err);
+    const text = err instanceof TranslationError ? err.message : 'Could not translate the message.';
+    if (!(err instanceof TranslationError)) log.error('Translation error:', err);
     await sendTemporaryNotice(message, `<@${user.id}>, ${text.charAt(0).toLowerCase()}${text.slice(1)}`);
     return;
   }
@@ -76,7 +76,7 @@ async function processRequest({ message, user, parsed }) {
     reply = await message.reply({ ...buildReadyMessage(user.id, flag, id), failIfNotExists: false });
   } catch (err) {
     pending.delete(id);
-    log.warn(`Не удалось отправить кнопку в канал ${message.channelId}:`, err?.message ?? err);
+    log.warn(`Failed to send the button to channel ${message.channelId}:`, err?.message ?? err);
     return;
   }
 
@@ -85,7 +85,7 @@ async function processRequest({ message, user, parsed }) {
     timeoutMs: config.buttonTimeoutMs,
     onExpire: (entry) => safeDelete(entry.message),
   });
-  log.info(`Перевод для ${user.tag ?? user.id} -> ${targetLang} (${result.provider}) готов`);
+  log.info(`Translation for ${user.tag ?? user.id} -> ${targetLang} (${result.provider}) is ready`);
 }
 
 export default {
@@ -93,7 +93,7 @@ export default {
   async execute(reaction, user) {
     try {
       const parsed = parseReactionEmoji(reaction.emoji?.name);
-      if (!parsed) return; // не флаг и не 🌐 — игнорируем
+      if (!parsed) return; // not a flag or 🌐
 
       if (reaction.partial) reaction = await reaction.fetch();
       if (user.partial) user = await user.fetch();
@@ -106,14 +106,14 @@ export default {
       await removeUserReaction(reaction, user.id);
 
       if (!rateLimiter.hit(user.id)) {
-        log.info(`Rate limit: ${user.tag ?? user.id} превысил ${config.rateLimit.limit} переводов в минуту`);
+        log.info(`Rate limit: ${user.tag ?? user.id} exceeded ${config.rateLimit.limit} translations per minute`);
         return;
       }
 
       await queue.run(`${message.id}:${user.id}`, () => processRequest({ message, user, parsed }));
     } catch (err) {
-      if (err?.code === RESTJSONErrorCodes.UnknownMessage) return; // сообщение удалили
-      log.error('Ошибка обработки реакции:', err);
+      if (err?.code === RESTJSONErrorCodes.UnknownMessage) return; // the message was deleted
+      log.error('Failed to handle a reaction:', err);
     }
   },
 };

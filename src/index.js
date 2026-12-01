@@ -8,7 +8,7 @@ import { initTranslation } from './translate/index.js';
 import { safeDelete } from './utils.js';
 
 if (!config.token) {
-  log.error('DISCORD_TOKEN не задан. Скопируйте .env.example в .env и заполните его.');
+  log.error('DISCORD_TOKEN is not set. Copy .env.example to .env and fill it in.');
   process.exit(1);
 }
 
@@ -19,7 +19,7 @@ const client = new Client({
     GatewayIntentBits.GuildMessageReactions,
     GatewayIntentBits.MessageContent,
   ],
-  // Partials нужны, чтобы получать реакции на старые / некэшированные сообщения.
+  // Partials are required to receive reactions on old, uncached messages.
   partials: [Partials.Message, Partials.Channel, Partials.Reaction, Partials.User],
 });
 
@@ -29,21 +29,21 @@ for (const event of events) {
   else client.on(event.name, handler);
 }
 
-client.on('error', (err) => log.error('Ошибка клиента Discord:', err));
+client.on('error', (err) => log.error('Discord client error:', err));
 client.on('warn', (msg) => log.warn('Discord:', msg));
 
 let shuttingDown = false;
 async function shutdown(signal) {
   if (shuttingDown) return;
   shuttingDown = true;
-  log.info(`Получен ${signal}, завершаем работу…`);
+  log.info(`Received ${signal}, shutting down…`);
   try {
-    // Убираем висящие кнопки, но не ждём дольше 3 секунд.
+    // Remove pending buttons, but wait no longer than 3 seconds.
     const leftovers = pending.drain().map((e) => safeDelete(e.message));
     await Promise.race([Promise.allSettled(leftovers), new Promise((r) => setTimeout(r, 3000))]);
     await client.destroy();
   } catch (err) {
-    log.warn('Ошибка при остановке клиента:', err?.message ?? err);
+    log.warn('Error while stopping the client:', err?.message ?? err);
   } finally {
     closeDb();
     process.exit(0);
@@ -52,14 +52,14 @@ async function shutdown(signal) {
 
 process.on('SIGINT', () => shutdown('SIGINT'));
 process.on('SIGTERM', () => shutdown('SIGTERM'));
-process.on('unhandledRejection', (err) => log.error('Необработанное отклонение промиса:', err));
+process.on('unhandledRejection', (err) => log.error('Unhandled promise rejection:', err));
 
 try {
   initDb();
   await initTranslation();
   await client.login(config.token);
 } catch (err) {
-  log.error('Не удалось запустить бота:', err?.message ?? err);
+  log.error('Failed to start the bot:', err?.message ?? err);
   closeDb();
   process.exit(1);
 }

@@ -2,17 +2,17 @@ import { normalizeLangCode } from '../languages.js';
 import { chunkText } from '../utils.js';
 
 const ENDPOINT = 'https://api.mymemory.translated.net/get';
-// Бесплатный запрос MyMemory — не больше 500 байт текста.
+// A free MyMemory request takes at most 500 bytes of text.
 const MAX_BYTES = 480;
 
-/** Делит текст на куски не длиннее MAX_BYTES в UTF-8. */
+/** Splits text into chunks of at most MAX_BYTES in UTF-8. */
 export function chunkByBytes(text) {
   return chunkText(text, 400).flatMap((c) => (Buffer.byteLength(c) > MAX_BYTES ? chunkText(c, 120) : [c]));
 }
 
 /**
- * MyMemory (api.mymemory.translated.net): без ключа, 5000 символов в день,
- * 50 000 — если указать email (MYMEMORY_EMAIL).
+ * MyMemory (api.mymemory.translated.net): no key, 5,000 characters per day,
+ * 50,000 with an email (MYMEMORY_EMAIL).
  */
 export class MyMemoryProvider {
   name = 'MyMemory';
@@ -55,13 +55,13 @@ export class MyMemoryProvider {
     const status = Number(data?.responseStatus);
     const details = String(data?.responseDetails ?? '');
 
-    // Исходный язык совпадает с целевым — переводить нечего.
+    // Source and target languages are the same: nothing to translate.
     if (/two distinct languages/i.test(details)) return { text, sourceLang: normalizeLangCode(lang) };
     if (data?.quotaFinished || status === 429) {
-      throw Object.assign(new Error('MyMemory: дневной лимит исчерпан'), { status: 429 });
+      throw Object.assign(new Error('MyMemory: daily limit reached'), { status: 429 });
     }
     if (status !== 200 || typeof data?.responseData?.translatedText !== 'string') {
-      throw new Error(`MyMemory: ${details || `статус ${status}`}`);
+      throw new Error(`MyMemory: ${details || `status ${status}`}`);
     }
     return {
       text: data.responseData.translatedText,

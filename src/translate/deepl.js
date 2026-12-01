@@ -2,7 +2,7 @@ import * as deepl from 'deepl-node';
 import { normalizeLangCode } from '../languages.js';
 import { log } from '../logger.js';
 
-// Наши коды -> коды DeepL. Для EN и PT DeepL требует указать вариант.
+// Our codes -> DeepL codes. DeepL requires a variant for EN and PT.
 const TO_DEEPL = {
   en: 'EN-US',
   pt: 'PT-BR',
@@ -13,28 +13,28 @@ const TO_DEEPL = {
   nb: 'NB',
 };
 
-/** Нормализует код языка под DeepL: 'en' -> 'EN-US', 'pt' -> 'PT-BR', 'zh-CN' -> 'ZH-HANS', 'ru' -> 'RU'. */
+/** Normalizes a code for DeepL: 'en' -> 'EN-US', 'pt' -> 'PT-BR', 'zh-CN' -> 'ZH-HANS', 'ru' -> 'RU'. */
 export function toDeepLTarget(lang) {
   const lower = String(lang).trim().toLowerCase();
   return TO_DEEPL[lower] ?? lower.toUpperCase();
 }
 
 /**
- * Возвращает код, подходящий для DeepL, если язык поддерживается, иначе null.
- * @param {string} lang наш код языка
- * @param {Map<string,string>|Set<string>} supported коды DeepL в ВЕРХНЕМ регистре (Map: upper -> оригинал)
+ * Returns a DeepL-compatible code if the language is supported, otherwise null.
+ * @param {string} lang our language code
+ * @param {Map<string,string>|Set<string>} supported DeepL codes in UPPER case (Map: upper -> original)
  */
 export function resolveDeepLTarget(lang, supported) {
   if (!lang || !supported) return null;
   const pick = (code) => (supported instanceof Map ? supported.get(code) : code);
   const candidate = toDeepLTarget(lang);
   if (supported.has(candidate)) return pick(candidate);
-  // Старые списки DeepL содержат просто 'ZH' (упрощённый китайский).
+  // Old DeepL lists contain just 'ZH' (simplified Chinese).
   if (candidate === 'ZH-HANS' && supported.has('ZH')) return pick('ZH');
   return null;
 }
 
-/** Код исходного языка от DeepL -> наш код: 'EN' -> 'en', 'ZH' -> 'zh-CN', 'NB' -> 'no'. */
+/** DeepL source language code -> our code: 'EN' -> 'en', 'ZH' -> 'zh-CN', 'NB' -> 'no'. */
 export function fromDeepLSource(code) {
   if (!code) return null;
   return normalizeLangCode(code);
@@ -57,7 +57,7 @@ export class DeepLProvider {
   /**
    * @param {object} opts
    * @param {string} [opts.apiKey]
-   * @param {object} [opts.client] объект с getTargetLanguages()/translateText() (для тестов)
+   * @param {object} [opts.client] object with getTargetLanguages()/translateText() (for tests)
    */
   constructor({ apiKey, client, quotaCooldownMs = 60 * 60 * 1000, now = Date.now } = {}) {
     this.client = client ?? (apiKey ? new deepl.Translator(apiKey, { maxRetries: 2 }) : null);
@@ -69,7 +69,7 @@ export class DeepLProvider {
     return Boolean(this.client) && this.now() >= this.#disabledUntil;
   }
 
-  /** Загружает и кэширует список целевых языков DeepL. */
+  /** Loads and caches the list of DeepL target languages. */
   async loadLanguages() {
     if (!this.client) return null;
     if (this.#targets) return this.#targets;
@@ -77,7 +77,7 @@ export class DeepLProvider {
       .getTargetLanguages()
       .then((list) => {
         this.#targets = new Map(list.map((l) => [l.code.toUpperCase(), l.code]));
-        log.info(`DeepL: загружено ${this.#targets.size} целевых языков`);
+        log.info(`DeepL: loaded ${this.#targets.size} target languages`);
         return this.#targets;
       })
       .finally(() => {
@@ -92,7 +92,7 @@ export class DeepLProvider {
         await this.loadLanguages();
       } catch (err) {
         this.#handleError(err);
-        log.warn('DeepL: не удалось получить список языков:', err.message);
+        log.warn('DeepL: failed to get the language list:', err.message);
         return false;
       }
     }
@@ -101,7 +101,7 @@ export class DeepLProvider {
 
   async translate(text, lang) {
     const target = resolveDeepLTarget(lang, this.#targets);
-    if (!target) throw new Error(`DeepL не поддерживает язык ${lang}`);
+    if (!target) throw new Error(`DeepL does not support language ${lang}`);
     try {
       const res = await this.client.translateText(text, null, target);
       return { text: res.text, sourceLang: fromDeepLSource(res.detectedSourceLang) };
@@ -114,10 +114,10 @@ export class DeepLProvider {
   #handleError(err) {
     if (isQuotaError(err)) {
       this.#disabledUntil = this.now() + this.quotaCooldownMs;
-      log.warn('DeepL: квота исчерпана (456), временно переключаемся на Google');
+      log.warn('DeepL: quota exceeded (456), switching to Google for a while');
     } else if (err instanceof deepl.AuthorizationError) {
       this.#disabledUntil = this.now() + this.quotaCooldownMs;
-      log.warn('DeepL: неверный DEEPL_API_KEY, временно переключаемся на Google');
+      log.warn('DeepL: invalid DEEPL_API_KEY, switching to Google for a while');
     }
   }
 }

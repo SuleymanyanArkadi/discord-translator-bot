@@ -6,7 +6,7 @@ services:
     env_file: .env
     init: true
     volumes:
-      # Именованный volume: база data/bot.db переживает пересборку и перезапуск контейнера
+      # Named volume: data/bot.db survives container rebuilds and restarts
       - bot-data:/app/data
 
 volumes:

@@ -2,10 +2,10 @@ import { normalizeLangCode } from '../languages.js';
 import { chunkText } from '../utils.js';
 
 const ENDPOINT = 'https://translate.googleapis.com/translate_a/single';
-// GET-запрос: держим URL в разумных пределах (CJK в URL-кодировке ~9 символов на знак).
+// GET request: keep the URL reasonably short (URL-encoded CJK is ~9 characters per symbol).
 const CHUNK_SIZE = 800;
 
-/** Бесплатный Google Translate без ключа (публичный эндпоинт client=gtx). */
+/** Free Google Translate without a key (public client=gtx endpoint). */
 export class GoogleProvider {
   name = 'Google Translate (gtx)';
 
@@ -39,7 +39,7 @@ export class GoogleProvider {
     const res = await this.fetch(url, { signal: AbortSignal.timeout(this.timeoutMs) });
     if (!res.ok) throw new Error(`Google Translate: HTTP ${res.status}`);
     const data = await res.json();
-    if (!Array.isArray(data?.[0])) throw new Error('Google Translate: неожиданный формат ответа');
+    if (!Array.isArray(data?.[0])) throw new Error('Google Translate: unexpected response format');
     return {
       text: data[0].map((seg) => (Array.isArray(seg) && typeof seg[0] === 'string' ? seg[0] : '')).join(''),
       sourceLang: normalizeLangCode(data[2]),

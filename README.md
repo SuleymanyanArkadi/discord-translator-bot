@@ -1,147 +1,157 @@
-# Discord-бот-переводчик 🌐
+# Discord Translator Bot 🌐
 
-Ставите под сообщением реакцию-флаг (🇷🇺, 🇬🇧, 🇩🇪, 🇦🇲 …) — бот переводит его на язык этой страны и показывает перевод **только вам**. Канал не засоряется: реакция сразу исчезает, а сообщение с кнопкой удаляется через несколько секунд.
+[![CI](https://github.com/SuleymanyanArkadi/discord-translator-bot/actions/workflows/ci.yml/badge.svg)](https://github.com/SuleymanyanArkadi/discord-translator-bot/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-- Перевод через **DeepL API Free**, а если DeepL не поддерживает язык, ключ не задан, кончилась квота или произошла ошибка — через **Google Translate** (без ключа): сначала через пакет [`@vitalets/google-translate-api`](https://github.com/vitalets/google-translate-api), при его отказе — через запасной эндпоинт `translate.googleapis.com`, и в последнюю очередь — через [MyMemory](https://mymemory.translated.net/) (5 000 символов в день, 50 000 — если задать `MYMEMORY_EMAIL`). Если сервис ответил 429 (блокировка по IP), бот не обращается к нему 10 минут.
-- 🌐 переводит на ваш язык по умолчанию (задаётся командой `/setlang`).
-- Переводятся также `title`/`description` embed'ов (например, сообщений других ботов).
-- Кэш переводов, лимит 10 переводов в минуту на пользователя, SQLite для настроек.
+**Let members of an international Discord server read any message in their own
+language, without cluttering the channel.** A member reacts with a country flag
+(🇬🇧 🇩🇪 🇪🇸 🇯🇵 🇦🇲 …) and gets a translation that only they can see.
 
-Требования: **Node.js 20+** (или Docker).
+<!-- Demo GIF: save it as docs/demo.gif, then uncomment the next line. -->
+<!-- ![Demo](docs/demo.gif) -->
 
----
+## What problem it solves
 
-## 1. Создание приложения в Discord Developer Portal
+- Communities with several languages lose members who cannot follow the chat.
+- Translation bots that post replies in public flood the channel.
+- A single translation service stops working when its quota runs out.
 
-1. Откройте <https://discord.com/developers/applications> и нажмите **New Application**, введите имя.
-2. На вкладке **General Information** скопируйте **Application ID** — это `CLIENT_ID`.
-3. Перейдите на вкладку **Bot**:
-   - нажмите **Reset Token** и скопируйте токен — это `DISCORD_TOKEN` (никому его не показывайте);
-   - в разделе **Privileged Gateway Intents** включите **Message Content Intent** и сохраните изменения.
+## Features
 
-> ⚠️ **Без Message Content Intent бот не увидит текст сообщений** и будет считать их пустыми.
+- Translate by flag reaction; 🌐 translates into your saved language
+- Private result: the reaction is removed, a "Show translation" button appears
+  for a few seconds, and the translation is visible only to the requester
+- Slash commands: `/translate`, `/setlang`, `/mylang`, with autocomplete
+- Translates message text and embed titles and descriptions
+- Fallback chain: DeepL, then Google Translate, then MyMemory
+- Translation cache and a limit of 10 translations per minute per user
+- Per-user language stored in SQLite
 
-## 2. Приглашение бота на сервер
+**Stack:** Node.js 20+, discord.js 14, SQLite (better-sqlite3), DeepL API,
+Docker.
 
-Боту нужны права:
+## Quick start
 
-| Право | Зачем | Бит |
-|---|---|---|
-| View Channels | видеть каналы | 1024 |
-| Send Messages | отправлять сообщение с кнопкой | 2048 |
-| Manage Messages | удалять чужие реакции-флаги | 8192 |
-| Embed Links | показывать перевод в embed | 16384 |
-| Read Message History | отвечать на старые сообщения | 65536 |
-| **Итого** | | **93184** |
-
-Ссылка-приглашение (подставьте свой `CLIENT_ID`):
-
-```
-https://discord.com/oauth2/authorize?client_id=ВАШ_CLIENT_ID&scope=bot+applications.commands&permissions=93184
-```
-
-Если хотите, чтобы бот работал и в ветках (threads), добавьте право Send Messages in Threads: `permissions=274878000128`.
-
-Без права Manage Messages бот всё равно переводит, но не может убрать реакцию (в логе будет предупреждение).
-
-## 3. Бесплатный ключ DeepL API Free
-
-1. Зарегистрируйтесь на <https://www.deepl.com/pro-api> и выберите тариф **DeepL API Free** (500 000 символов в месяц; для регистрации нужна банковская карта, списаний нет).
-2. В аккаунте откройте **API Keys** (<https://www.deepl.com/your-account/keys>) и скопируйте ключ. Ключ Free-тарифа заканчивается на `:fx`.
-3. Впишите его в `DEEPL_API_KEY`.
-
-Ключ необязателен: без него все переводы идут через Google Translate. Языки, которых нет в DeepL (например, армянский или грузинский), всегда переводятся через Google.
-
-## 4. Установка и запуск
+1. [Create the Discord application](#1-create-the-discord-application) and
+   [invite the bot](#2-invite-the-bot).
+2. Configure and run with Docker:
 
 ```bash
-git clone <repo> discord-translator && cd discord-translator
-npm install
-cp .env.example .env     # заполните DISCORD_TOKEN, CLIENT_ID, DEEPL_API_KEY
-npm run deploy           # регистрация слэш-команд
-npm start                # запуск бота
-```
-
-Переменные `.env`:
-
-| Переменная | Описание |
-|---|---|
-| `DISCORD_TOKEN` | токен бота |
-| `CLIENT_ID` | Application ID |
-| `GUILD_ID` | *необязательно*: ID сервера. Если задан, `npm run deploy` регистрирует команды только на нём, и они появляются сразу. Если пуст — команды регистрируются глобально (появляются в течение часа) |
-| `DEEPL_API_KEY` | ключ DeepL API Free |
-| `MYMEMORY_EMAIL` | *необязательно*: любой ваш email — поднимает лимит MyMemory до 50 000 символов в день (регистрация не нужна) |
-| `BUTTON_TIMEOUT_SECONDS` | сколько секунд живёт кнопка «Показать перевод» (по умолчанию 7) |
-
-`npm run deploy` нужно запускать только при первом запуске и после изменения команд.
-
-> На Node 22/24 `better-sqlite3` ставится из готовых бинарников. На Node 20 он компилируется при `npm install`, поэтому нужны инструменты сборки: `sudo apt install python3 make g++` (Linux) или Xcode Command Line Tools (macOS). В Docker это уже учтено.
-
-ID сервера: включите в Discord *Настройки → Расширенные → Режим разработчика*, затем ПКМ по серверу → *Копировать ID сервера*.
-
-### Docker
-
-```bash
-cp .env.example .env     # заполните
+git clone https://github.com/SuleymanyanArkadi/discord-translator-bot.git
+cd discord-translator-bot
+cp .env.example .env            # set DISCORD_TOKEN and CLIENT_ID
 docker compose build
-docker compose run --rm bot npm run deploy
+docker compose run --rm bot npm run deploy   # register slash commands
 docker compose up -d
 docker compose logs -f
 ```
 
-База `data/bot.db` хранится в Docker volume `bot-data` и переживает пересборку контейнера.
-
-### Тесты
+Or without Docker:
 
 ```bash
-npm test         # юнит-тесты: флаги, нормализация DeepL, фолбэк на Google, LRU-кэш и т.д.
-npm run check    # проверка, что все модули импортируются
+npm install
+cp .env.example .env
+npm run deploy
+npm start
 ```
 
-## 5. Как пользоваться
+`npm run deploy` is needed only on the first run and after commands change. The
+database is kept in the `bot-data` Docker volume (or `data/bot.db` locally).
 
-**Перевод сообщения**
+On Node 20, `better-sqlite3` may be compiled during `npm install`, which needs
+build tools (`python3 make g++` on Linux, Xcode Command Line Tools on macOS).
+The Docker image already includes them.
 
-1. Поставьте под любым сообщением реакцию-флаг страны, например 🇷🇺 — перевод на русский, 🇺🇸 — на английский, 🇦🇲 — на армянский. Для многоязычных стран берётся основной язык (🇨🇭 → немецкий, 🇧🇪 → нидерландский, 🇨🇦 → английский).
-2. Реакция сразу исчезнет, а бот ответит «@вы, перевод готов 🇷🇺» с кнопкой **Показать перевод** (упоминание без уведомления).
-3. Нажмите кнопку — перевод появится в сообщении, которое видите только вы, со ссылкой на оригинал. Сообщение с кнопкой удалится.
-4. Если не нажать кнопку за 7 секунд, она исчезнет — просто поставьте флаг ещё раз.
+## Setup
 
-**🌐 — перевод на ваш язык.** Задайте язык командой `/setlang`; если язык не задан, используется английский.
+### 1. Create the Discord application
 
-**Команды** (ответы видите только вы):
+1. Open the [Developer Portal](https://discord.com/developers/applications) and
+   click **New Application**.
+2. On **General Information**, copy the **Application ID** (`CLIENT_ID`).
+3. On **Bot**, click **Reset Token** and copy the token (`DISCORD_TOKEN`). Keep
+   it secret.
+4. On the same page enable **Message Content Intent** under Privileged Gateway
+   Intents and save. Without it the bot receives empty messages.
 
-| Команда | Что делает |
-|---|---|
-| `/setlang language:<язык>` | задать язык по умолчанию (с подсказками вида «Русский (ru)») |
-| `/mylang` | показать текущий язык |
-| `/translate text:<текст> [to:<язык>]` | перевести произвольный текст; без `to` — на ваш язык |
+### 2. Invite the bot
 
-**Особые случаи**
+```
+https://discord.com/oauth2/authorize?client_id=YOUR_CLIENT_ID&scope=bot+applications.commands&permissions=93184
+```
 
-- Кнопку нажал не тот, кто ставил флаг → «Это не ваш перевод — поставьте флаг сами», кнопка остаётся для автора запроса.
-- Бот перезапускался, и кнопка «осиротела» → «Перевод устарел, поставьте флаг ещё раз».
-- Сообщение уже на нужном языке → бот всё равно покажет кнопку и отметит это в ответе.
-- Сообщения без текста (картинки, стикеры) не переводятся — реакция просто убирается.
-- Больше 10 переводов в минуту → реакция убирается без ответа.
-- Длинные переводы обрезаются до лимита Discord (4096 символов) с пометкой.
+This grants View Channels, Send Messages, Manage Messages, Embed Links and Read
+Message History. To use the bot in threads, add Send Messages in Threads
+(`permissions=274878000128`). Without Manage Messages the bot still translates
+but cannot remove the flag reaction.
 
-## Структура проекта
+### 3. DeepL key (optional)
+
+Create a **DeepL API Free** key at [deepl.com/pro-api](https://www.deepl.com/pro-api)
+(free tier keys end with `:fx`; check DeepL's site for current limits) and set
+`DEEPL_API_KEY`. Without a key, and for languages DeepL does not support, the
+other providers are used.
+
+## Configuration
+
+| Variable                 | Description                                                                  |
+| ------------------------ | ---------------------------------------------------------------------------- |
+| `DISCORD_TOKEN`          | Bot token                                                                    |
+| `CLIENT_ID`              | Application ID                                                               |
+| `GUILD_ID`               | Optional: register commands on one server only, so they appear immediately   |
+| `DEEPL_API_KEY`          | Optional: DeepL API key                                                      |
+| `MYMEMORY_EMAIL`         | Optional: raises MyMemory's daily limit from 5,000 to 50,000 characters      |
+| `BUTTON_TIMEOUT_SECONDS` | How long the "Show translation" button stays (default 7)                     |
+
+## Usage
+
+React to a message with a flag. For multilingual countries the main language is
+used (🇨🇭 German, 🇧🇪 Dutch, 🇨🇦 English). React with 🌐 to use your own language
+(English until you set one).
+
+| Command                               | What it does                |
+| ------------------------------------- | --------------------------- |
+| `/setlang language:<language>`        | Set your default language   |
+| `/mylang`                             | Show your current language  |
+| `/translate text:<text> [to:<lang>]`  | Translate any text          |
+
+Behaviour worth knowing:
+
+- Only the member who added the flag can open the translation.
+- Buttons do not survive a restart; the bot asks you to add the flag again.
+- Messages without text (images, stickers) are ignored.
+- Long translations are cut to Discord's 4096-character limit.
+
+## Limitations
+
+- Google Translate is reached through unofficial, keyless access
+  ([`@vitalets/google-translate-api`](https://github.com/vitalets/google-translate-api)
+  and the `translate.googleapis.com` endpoint). It can be rate limited or stop
+  working. For commercial use, switch to an official paid API.
+- Translated message text is sent to the third-party service that handles it.
+  Tell your members if that matters for your server.
+- The cache, rate limit and pending buttons are held in memory, so the bot runs
+  as a single instance.
+
+## Development
+
+```bash
+npm test         # unit tests (node:test), no Discord or API keys needed
+npm run check    # all modules import cleanly
+```
 
 ```
 src/
-  index.js            точка входа, клиент Discord, корректное завершение
-  deploy-commands.js  регистрация слэш-команд
-  config.js           настройки из .env
-  flags.js            флаг страны → код языка
-  languages.js        список языков, поиск для autocomplete
-  db.js               SQLite (data/bot.db, таблица user_settings)
-  pending.js          временное хранилище переводов для кнопок
-  ratelimit.js        лимит переводов на пользователя
-  queue.js            очередь запросов на одно сообщение
-  ui.js               embed'ы и кнопки
-  events/             обработчики событий Discord
-  commands/           /setlang, /mylang, /translate
-  translate/          DeepL, Google, LRU-кэш, логика фолбэка
-test/                 тесты (node:test)
+  index.js              entry point and graceful shutdown
+  deploy-commands.js    slash command registration
+  events/               Discord event handlers
+  commands/             /setlang, /mylang, /translate
+  translate/            providers, fallback chain, cache
+  flags.js              country flag -> language code
+  db.js                 SQLite user settings
+test/                   unit tests
 ```
+
+## License
+
+MIT. See [LICENSE](LICENSE).

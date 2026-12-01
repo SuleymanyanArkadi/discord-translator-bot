@@ -26,7 +26,7 @@ function open() {
       ON CONFLICT(user_id) DO UPDATE SET lang = excluded.lang, updated_at = excluded.updated_at
     `),
   };
-  log.info(`База данных открыта: ${config.dbPath}`);
+  log.info(`Database opened: ${config.dbPath}`);
   return db;
 }
 
@@ -34,7 +34,7 @@ export function initDb() {
   open();
 }
 
-/** Язык пользователя по умолчанию или null. */
+/** The user's default language, or null. */
 export function getUserLang(userId) {
   open();
   return stmts.get.get(String(userId))?.lang ?? null;
@@ -49,9 +49,9 @@ export function closeDb() {
   if (!db) return;
   try {
     db.close();
-    log.info('База данных закрыта');
+    log.info('Database closed');
   } catch (err) {
-    log.warn('Ошибка при закрытии БД:', err.message);
+    log.warn('Failed to close the database:', err.message);
   } finally {
     db = null;
     stmts = null;

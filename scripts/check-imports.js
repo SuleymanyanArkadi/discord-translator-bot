@@ -1,5 +1,5 @@
-// Импортирует все модули src/ (кроме точек входа, которые сразу подключаются к Discord)
-// и проверяет, что они загружаются без ошибок. Точки входа проверяются через `node --check`.
+// Imports every module in src/ (except entry points, which connect to Discord at once)
+// and checks that they load without errors. Entry points are checked with `node --check`.
 import { execFileSync } from 'node:child_process';
 import { readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -29,7 +29,7 @@ for (const file of walk(src)) {
   }
 }
 if (failed) {
-  console.error(`\n${failed} модул(ей) с ошибками`);
+  console.error(`\n${failed} module(s) with errors`);
   process.exit(1);
 }
-console.log('\nВсе модули импортируются без ошибок');
+console.log('\nAll modules import without errors');

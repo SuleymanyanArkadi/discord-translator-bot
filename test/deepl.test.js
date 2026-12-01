@@ -14,7 +14,7 @@ const SUPPORTED = new Map(
     .map((c) => [c.toUpperCase(), c]),
 );
 
-test('toDeepLTarget: варианты EN/PT/ZH/NO', () => {
+test('toDeepLTarget: EN/PT/ZH/NO variants', () => {
   assert.equal(toDeepLTarget('en'), 'EN-US');
   assert.equal(toDeepLTarget('EN'), 'EN-US');
   assert.equal(toDeepLTarget('pt'), 'PT-BR');
@@ -25,18 +25,18 @@ test('toDeepLTarget: варианты EN/PT/ZH/NO', () => {
   assert.equal(toDeepLTarget('en-gb'), 'EN-GB');
 });
 
-test('resolveDeepLTarget учитывает список поддерживаемых языков', () => {
+test('resolveDeepLTarget respects the supported language list', () => {
   assert.equal(resolveDeepLTarget('en', SUPPORTED), 'en-US');
   assert.equal(resolveDeepLTarget('pt', SUPPORTED), 'pt-BR');
   assert.equal(resolveDeepLTarget('ru', SUPPORTED), 'ru');
   assert.equal(resolveDeepLTarget('no', SUPPORTED), 'nb');
   assert.equal(resolveDeepLTarget('zh-TW', SUPPORTED), 'zh-HANT');
-  assert.equal(resolveDeepLTarget('hy', SUPPORTED), null); // армянского в DeepL нет
+  assert.equal(resolveDeepLTarget('hy', SUPPORTED), null); // DeepL has no Armenian
   assert.equal(resolveDeepLTarget('ka', SUPPORTED), null);
   assert.equal(resolveDeepLTarget('ru', null), null);
 });
 
-test('resolveDeepLTarget: старый список только с ZH', () => {
+test('resolveDeepLTarget: old list with only ZH', () => {
   const old = new Set(['ZH', 'EN-US']);
   assert.equal(resolveDeepLTarget('zh-CN', old), 'ZH');
   assert.equal(resolveDeepLTarget('zh-TW', old), null);
@@ -71,7 +71,7 @@ function fakeClient({ fail } = {}) {
   };
 }
 
-test('DeepLProvider переводит с нормализованным кодом', async () => {
+test('DeepLProvider translates with a normalized code', async () => {
   const client = fakeClient();
   const p = new DeepLProvider({ client });
   assert.equal(await p.supports('en'), true);
@@ -80,11 +80,11 @@ test('DeepLProvider переводит с нормализованным код�
   assert.deepEqual(r, { text: '[en-US] Hallo', sourceLang: 'en' });
 });
 
-test('DeepLProvider без ключа недоступен', () => {
+test('DeepLProvider is unavailable without a key', () => {
   assert.equal(new DeepLProvider({ apiKey: '' }).isAvailable(), false);
 });
 
-test('DeepLProvider отключается на время после ошибки квоты 456', async () => {
+test('DeepLProvider is disabled for a while after quota error 456', async () => {
   let now = 1_000;
   const client = fakeClient({ fail: new QuotaExceededError('Quota exceeded') });
   const p = new DeepLProvider({ client, quotaCooldownMs: 60_000, now: () => now });

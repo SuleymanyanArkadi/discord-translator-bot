@@ -6,9 +6,9 @@ import { languageAutocomplete } from './autocomplete.js';
 export default {
   data: new SlashCommandBuilder()
     .setName('setlang')
-    .setDescription('Задать ваш язык по умолчанию (для реакции 🌐 и /translate)')
+    .setDescription('Set your default language (used by the 🌐 reaction and /translate)')
     .addStringOption((o) =>
-      o.setName('language').setDescription('Язык, например «Русский (ru)»').setRequired(true).setAutocomplete(true),
+      o.setName('language').setDescription('Language, for example "Deutsch (de)"').setRequired(true).setAutocomplete(true),
     ),
 
   autocomplete: languageAutocomplete,
@@ -18,14 +18,14 @@ export default {
     const lang = resolveLanguage(input);
     if (!lang) {
       await interaction.reply({
-        content: `Не знаю язык «${input}». Выберите вариант из подсказок.`,
+        content: `Unknown language "${input}". Pick one of the suggestions.`,
         flags: MessageFlags.Ephemeral,
       });
       return;
     }
     setUserLang(interaction.user.id, lang.code);
     await interaction.reply({
-      content: `Готово! Ваш язык: ${describeLanguage(lang.code)} (\`${lang.code}\`). Теперь ставьте 🌐 под сообщениями.`,
+      content: `Done! Your language: ${describeLanguage(lang.code)} (\`${lang.code}\`). Now react with 🌐 to messages.`,
       flags: MessageFlags.Ephemeral,
     });
   },

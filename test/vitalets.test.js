@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { VitaletsProvider } from '../src/translate/vitalets.js';
 
-test('VitaletsProvider: перевод и определение исходного языка', async () => {
+test('VitaletsProvider: translation and source language detection', async () => {
   const calls = [];
   const translateFn = async (text, opts) => {
     calls.push(opts.to);
@@ -13,19 +13,19 @@ test('VitaletsProvider: перевод и определение исходно�
   assert.deepEqual(calls, ['ru']);
 });
 
-test('VitaletsProvider: длинный текст режется на куски и склеивается', async () => {
+test('VitaletsProvider: long text is split and joined', async () => {
   let n = 0;
   const translateFn = async (text) => {
     n++;
     return { text, raw: { src: 'en' } };
   };
-  const long = 'Word. '.repeat(2000); // 12000 символов
+  const long = 'Word. '.repeat(2000); // 12000 characters
   const r = await new VitaletsProvider({ translateFn }).translate(long, 'de');
   assert.equal(r.text, long);
   assert.ok(n >= 3);
 });
 
-test('VitaletsProvider: ошибка 429 пробрасывается для фолбэка', async () => {
+test('VitaletsProvider: error 429 is propagated for fallback', async () => {
   const translateFn = async () => {
     throw Object.assign(new Error('Too Many Requests'), { status: 429 });
   };

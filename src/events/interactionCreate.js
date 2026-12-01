@@ -12,13 +12,13 @@ async function handleButton(interaction) {
   const entry = pending.get(id);
 
   if (!entry) {
-    await interaction.reply({ content: 'Перевод устарел, поставьте флаг ещё раз.', flags: EPHEMERAL });
+    await interaction.reply({ content: 'This translation has expired, add the flag again.', flags: EPHEMERAL });
     await safeDelete(interaction.message);
     return;
   }
 
   if (interaction.user.id !== entry.userId) {
-    await interaction.reply({ content: 'Это не ваш перевод — поставьте флаг сами.', flags: EPHEMERAL });
+    await interaction.reply({ content: 'This is not your translation. Add a flag yourself.', flags: EPHEMERAL });
     return;
   }
 
@@ -46,7 +46,7 @@ async function replyError(interaction, content) {
     if (interaction.deferred || interaction.replied) await interaction.followUp({ content, flags: EPHEMERAL });
     else await interaction.reply({ content, flags: EPHEMERAL });
   } catch {
-    // взаимодействие могло истечь — ничего не поделать
+    // the interaction may have expired; nothing to do
   }
 }
 
@@ -68,8 +68,8 @@ export default {
         await command.execute(interaction);
       }
     } catch (err) {
-      log.error('Ошибка обработки взаимодействия:', err);
-      if (interaction.isRepliable()) await replyError(interaction, 'Произошла ошибка. Попробуйте ещё раз.');
+      log.error('Failed to handle an interaction:', err);
+      if (interaction.isRepliable()) await replyError(interaction, 'Something went wrong. Please try again.');
     }
   },
 };

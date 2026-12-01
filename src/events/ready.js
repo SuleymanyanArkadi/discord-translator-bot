@@ -5,6 +5,6 @@ export default {
   name: Events.ClientReady,
   once: true,
   execute(client) {
-    log.info(`Бот запущен как ${client.user.tag}, серверов: ${client.guilds.cache.size}`);
+    log.info(`Bot started as ${client.user.tag}, servers: ${client.guilds.cache.size}`);
   },
 };

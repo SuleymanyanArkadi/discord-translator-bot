@@ -1,7 +1,7 @@
 /**
- * Последовательное выполнение задач с одинаковым ключом.
- * Нужна, чтобы несколько быстро поставленных флагов на одно сообщение
- * обрабатывались по очереди, а не наперегонки.
+ * Runs tasks that share a key one after another, so that several flags added
+ * quickly to the same message are processed in order instead of racing.
+ *
  */
 export class KeyedQueue {
   #tails = new Map();

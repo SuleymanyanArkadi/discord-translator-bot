@@ -1,4 +1,4 @@
-/** Ошибка, текст которой можно показать пользователю. */
+/** An error whose message is safe to show to the user. */
 export class TranslationError extends Error {
   constructor(message, { causes = [] } = {}) {
     super(message);
